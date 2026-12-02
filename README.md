@@ -16,7 +16,18 @@ I'm currently learning:
 
 ## Repository status
 
-This repository is at an early stage. Project source files will be added as they are completed and tested.
+This repository is at an early stage. The first ESP32 LED blink sketch and beginner wiring guide are available below. Python exercises and web projects will be added as learning continues.
+
+## First hardware project: ESP32 LED blink
+
+My first ESP32 project uses Arduino IDE to blink an external LED on a breadboard.
+
+- [Start here: parts, breadboard wiring, and upload instructions](esp32/01-led-blink/README.md)
+- [Open the Arduino blink sketch](esp32/01-led-blink/led_blink/led_blink.ino)
+
+Use a normal classic ESP32 DevKit, one LED, and a **220 Ω resistor**. Power the board through USB. The sketch is Arduino C++; hardware testing is still pending.
+
+Next hardware lessons are planned: button control, traffic lights, Wi-Fi control, and sensors.
 
 ## Planned projects
 
