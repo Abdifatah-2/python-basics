@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+data/inspections.db
+data/results/*
+!data/results/.gitkeep
+data/profiles/*
+!data/profiles/.gitkeep
+inspection-overlay.png
+esp32/config.h
+**/config.h
+

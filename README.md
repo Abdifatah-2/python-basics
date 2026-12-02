@@ -57,3 +57,11 @@ Next hardware lessons are planned: button control, traffic lights, Wi-Fi control
 More exercises, project files, and write-ups are coming soon.
 
 You can find me on GitHub at [@Abdifatah-2](https://github.com/Abdifatah-2).
+
+## Metal-part defect inspection prototype
+
+[Open the project and setup guide](metal-defect-inspection/README.md).
+
+A Python web and command-line app that compares part images against a known-good reference, highlights suspected defects, saves inspection results in SQLite, and supports part profiles and calibration. Includes generated demo images, six automated tests, and optional ESP32-CAM capture firmware. A normal ESP32 DevKit has no built-in camera; start on the PC with demo images.
+
+This is a learning prototype intended for exploring quality inspection at Hongqi Fangrong, not a validated plant installation. Real-part validation and quality-team approval are required before production decisions.

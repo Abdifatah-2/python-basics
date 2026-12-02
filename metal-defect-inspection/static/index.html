@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Metal Part Quality Inspection</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">HONGQI FANGRONG · QUALITY CONTROL</p>
+      <h1>Metal Part Defect Inspection</h1>
+    </div>
+    <div id="system-status" class="status-pill">System ready</div>
+  </header>
+
+  <main>
+    <section class="panel introduction">
+      <div>
+        <p class="section-label">Inspection station</p>
+        <h2>Reference-based surface inspection</h2>
+        <p>Use a fixed camera, stable fixture, and controlled lighting. Upload a known-good reference and the current part image.</p>
+      </div>
+      <div class="privacy-note">
+        <strong>Local processing</strong>
+        <span>Images stay on this computer. Retention is disabled by default.</span>
+      </div>
+    </section>
+
+    <section class="workspace-grid">
+      <form id="inspection-form" class="panel controls">
+        <div class="panel-heading">
+          <div><p class="section-label">01</p><h2>Inspection input</h2></div>
+        </div>
+
+        <div class="field-row">
+          <label>Part / serial ID<input id="part-id" value="HF-" maxlength="80" required></label>
+          <label>Operator<input id="operator" value="QC-01" maxlength="80" required></label>
+        </div>
+
+        <div class="profile-row">
+          <label>Calibration profile
+            <select id="profile-select"><option value="">Manual reference and thresholds</option></select>
+          </label>
+          <button id="save-profile" class="secondary-button" type="button">Save current setup as profile</button>
+        </div>
+
+        <div class="upload-grid">
+          <label class="upload-card">
+            <span class="upload-title">Known-good reference</span>
+            <input id="reference-image" type="file" accept="image/*" required>
+            <img id="reference-preview" alt="Reference preview">
+            <span class="upload-action">Choose reference image</span>
+          </label>
+          <label class="upload-card">
+            <span class="upload-title">Part to inspect</span>
+            <input id="sample-image" type="file" accept="image/*" required>
+            <img id="sample-preview" alt="Sample preview">
+            <span class="upload-action">Choose part image</span>
+          </label>
+        </div>
+
+        <details>
+          <summary>Inspection thresholds</summary>
+          <div class="settings-grid">
+            <label>Pixel difference<input id="difference-threshold" type="number" min="1" max="255" value="28"></label>
+            <label>Minimum area (px)<input id="minimum-defect-area" type="number" min="1" value="24"></label>
+            <label>Maximum defect ratio<input id="maximum-defect-ratio" type="number" min="0" max="1" step="0.0001" value="0.003"></label>
+            <label>Maximum alignment shift (px)<input id="maximum-alignment-shift" type="number" min="0" max="100" value="12"></label>
+          </div>
+        </details>
+
+        <details class="calibration-wizard">
+          <summary>Automatic threshold calibration</summary>
+          <p>Use additional verified-good images to learn normal variation. Add known defects to measure false accepts and false rejects.</p>
+          <div class="calibration-inputs">
+            <label>Verified-good images<input id="calibration-good" type="file" accept="image/*" multiple></label>
+            <label>Known-defective images (recommended)<input id="calibration-defective" type="file" accept="image/*" multiple></label>
+          </div>
+          <button id="run-calibration" class="secondary-button" type="button">Calculate recommended thresholds</button>
+          <div id="calibration-report" class="calibration-report" hidden>
+            <div><span>False reject rate</span><strong id="false-reject-rate">—</strong></div>
+            <div><span>False accept rate</span><strong id="false-accept-rate">—</strong></div>
+            <div><span>Balanced accuracy</span><strong id="balanced-accuracy">—</strong></div>
+            <div><span>Validation images</span><strong id="validation-count">—</strong></div>
+          </div>
+        </details>
+
+        <label class="check-row"><input id="retain-images" type="checkbox"> Retain images and overlays for traceability</label>
+        <button id="inspect-button" class="primary-button" type="submit">Run inspection</button>
+        <p id="form-error" class="error-message" role="alert"></p>
+      </form>
+
+      <section class="panel result-panel">
+        <div class="panel-heading">
+          <div><p class="section-label">02</p><h2>Inspection result</h2></div>
+          <div id="verdict" class="verdict waiting">WAITING</div>
+        </div>
+        <div id="empty-result" class="empty-state">
+          <div class="scan-icon"></div>
+          <p>Run an inspection to see the annotated result.</p>
+        </div>
+        <div id="result-content" hidden>
+          <img id="overlay-image" class="result-image" alt="Annotated inspection result">
+          <div class="metric-grid">
+            <div><span>Defect regions</span><strong id="defect-count">0</strong></div>
+            <div><span>Defect ratio</span><strong id="defect-ratio">0%</strong></div>
+            <div><span>Threshold use</span><strong id="score">0%</strong></div>
+            <div><span>Inspection ID</span><strong id="inspection-id">—</strong></div>
+            <div><span>Image alignment</span><strong id="alignment">0, 0 px</strong></div>
+          </div>
+          <details class="difference-details">
+            <summary>Show difference heat map</summary>
+            <img id="difference-image" class="result-image" alt="Difference heat map">
+          </details>
+        </div>
+      </section>
+    </section>
+
+    <section class="panel history-panel">
+      <div class="panel-heading">
+        <div><p class="section-label">03</p><h2>Recent inspection log</h2></div>
+        <button id="refresh-history" class="secondary-button" type="button">Refresh</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>Time (UTC)</th><th>Part</th><th>Operator</th><th>Result</th><th>Regions</th><th>Defect ratio</th></tr></thead>
+          <tbody id="history-body"><tr><td colspan="7">No inspections yet.</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>
+
