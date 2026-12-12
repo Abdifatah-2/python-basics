@@ -46,26 +46,54 @@ def inspect(image, mask, minimum, label):
 
 
 def grid(reference, current, option, cells, parking=False):
+    """Correct brightness from aisle pixels or fixture margins, then inspect each region."""
     threshold = float(option)
     require(0 < threshold <= 255, "Use a change threshold between 0 and 255")
     ref = np.asarray(reference, float)
     target = np.asarray(current, float)
-    delta = abs(target-ref)
+    border = np.ones(ref.shape, bool)
+    for x,y,r,b in cells:
+        border[y+6:b-6,x+6:r-6] = False
+    offset = float(np.median((target-ref)[border]))
+    corrected = target-offset
     overlay = current.convert("RGB")
     draw = ImageDraw.Draw(overlay)
     table = []
-    flags = 0
-    for i, (x, y, right, bottom) in enumerate(cells, 1):
-        score = float(delta[y:bottom, x:right].mean())
-        changed = score >= threshold
-        flags += changed
-        status = ("Occupied" if changed else "Free") if parking else ("Review" if changed else "Match")
+    for i,(x,y,r,b) in enumerate(cells,1):
+        a,c = ref[y:b,x:r],corrected[y:b,x:r]
+        diff = abs(c-a)
+        score = float(diff.mean())
+        if parking:
+            coverage = float((diff>=threshold).mean())
+            status = "Occupied" if coverage>=.22 else "Free" if coverage<.08 else "Uncertain"
+            detail = round(100*coverage,1)
+            changed = status!="Free"
+        else:
+            # This fixture has bright components seated in darker sockets.
+            cut = (np.percentile(a,95)+np.median(a)) / 2
+            original,observed = a>cut,c>cut
+            if np.ptp(a)<20 or original.mean()<.05:
+                detail = "Poor reference"
+            elif observed.sum()<.4*original.sum():
+                detail = "Missing"
+            else:
+                center = np.array(ndi.center_of_mass(observed))
+                shift = np.linalg.norm(center-ndi.center_of_mass(original))
+                if shift>8:
+                    detail = f"Shift {shift:.1f} px"
+                else:
+                    detail = "Appearance" if score>=threshold else "Aligned"
+            changed = detail!="Aligned"
+            status = "Review" if changed else "Match"
         color = "#ff693c" if changed else "#37e6b2"
-        draw.rectangle((x, y, right-1, bottom-1), outline=color, width=4)
-        draw.text((x+7, y+7), str(i), fill=color, font_size=20, stroke_width=2, stroke_fill="black")
-        table.append([i, round(score, 2), status])
-    metrics = ({"Free": len(cells)-flags, "Occupied": flags} if parking else
-               {"Matched": len(cells)-flags, "Review": flags})
-    return dict(metrics=metrics, table=table, image=encode(overlay),
-                columns=["Zone", "Mean change", "Estimate"],
-                note="Zones are fixed. Alignment, lighting or shadows can change the result.")
+        if status=="Uncertain":
+            color="#ffcc42"
+        draw.rectangle((x,y,r-1,b-1),outline=color,width=4)
+        draw.text((x+7,y+7),str(i),fill=color,font_size=20,stroke_width=2,stroke_fill="black")
+        table.append([i,round(score,2),detail,status])
+    count = lambda value: sum(row[-1]==value for row in table)
+    metrics = ({"Free":count("Free"),"Occupied":count("Occupied"),"Uncertain":count("Uncertain")}
+               if parking else {"Matched":count("Match"),"Review":count("Review")})
+    return dict(metrics=metrics,table=table,image=encode(overlay),
+                columns=["Zone","Mean change","Changed %" if parking else "Finding","Estimate"],
+                note=f"Estimated brightness shift {offset:+.1f}. Fixed zones require aligned views. Shadows may change the result.")

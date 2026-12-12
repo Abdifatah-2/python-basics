@@ -3,7 +3,7 @@ from PIL import ImageDraw
 from vision import canvas, grid
 
 parameter = "20"
-hint = "Use an empty lot reference and the same view with vehicles. Layout is four columns and two rows."
+hint = "Use an empty lot reference and the same view with vehicles. Four columns, two rows. Set the minimum intensity change per pixel."
 cells = [(x, y, x+160, y+200) for y in (0, 200) for x in range(0, 640, 160)]
 
 

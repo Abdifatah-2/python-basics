@@ -44,3 +44,7 @@ footer{padding:25px 0}
 @media(max-width:760px){
 #panels{display:block}section{margin-bottom:14px}header small{display:none}
 }
+header a{color:#152f2b;background:#c1fa79;padding:10px 15px;border-radius:8px;letter-spacing:0;font-size:14px;font-weight:bold;text-decoration:none}
+#output canvas{display:block;width:100%;margin:12px 0}
+@media(max-width:500px){header{flex-wrap:wrap;gap:8px}header a{font-size:12px;padding:8px}}
+#caption{position:fixed;bottom:0;left:0;right:0;background:#102729;border-top:4px solid #c1fa79;color:white;padding:25px 4%;font:bold 23px Arial}

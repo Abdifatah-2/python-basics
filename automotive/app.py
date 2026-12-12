@@ -1,6 +1,7 @@
 """Local-only portfolio server. All input is processed in memory."""
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import importlib
+import batch
 import json
 from pathlib import Path
 import webbrowser
@@ -55,6 +56,15 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_error(403)
         if self.path == "/catalog":
             return self.send({name: describe(name) for name in NAMES})
+        if self.path == "/batch.zip":
+            raw = batch.bundle(MODULES)
+            self.send_response(200)
+            self.send_header("Content-Type","application/zip")
+            self.send_header("Content-Disposition",'attachment; filename="Lab-results.zip"')
+            self.send_header("Content-Length",str(len(raw)))
+            self.end_headers()
+            self.wfile.write(raw)
+            return
         files = {"/": ("templates/index.html", "text/html"),
                  "/app.js": ("static/app.js", "text/javascript"),
                  "/style.css": ("static/style.css", "text/css")}

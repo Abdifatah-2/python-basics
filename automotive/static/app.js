@@ -1,7 +1,7 @@
 const $ = selector => document.querySelector(selector);
 const labels = ["Intensity threshold", "Miles per gallon", "Minimum seconds",
   "Vibration limit (mm/s)", "Mean change", "Darkness threshold", "Target MPG",
-  "Rated capacity (Ah)", "Mean change", "Question"];
+  "Rated capacity (Ah)", "Pixel change", "Question"];
 let catalog, current, result, version = 0;
 const element = (tag, text) => {
   const node = document.createElement(tag);
@@ -88,6 +88,34 @@ function render(data) {
     image.alt = "Annotated inspection output";
     output.append(image);
   }
+  if (data.chart) {
+    const {x,series,label}=data.chart;
+    const plot=document.createElement("canvas");
+    plot.width=800; plot.height=240;
+    plot.setAttribute("aria-label",label);
+    const g=plot.getContext("2d");
+    const values=Object.values(series).flat();
+    const lo=Math.min(...values),hi=Math.max(...values);
+    const colors=["#126a5c","#c35020"];
+    const px=v=>80+695*(v-x[0])/(x[x.length-1]-x[0]);
+    const py=v=>hi===lo?110:192-164*(v-lo)/(hi-lo);
+    g.font="19px sans-serif";
+    for (const v of new Set([lo,hi])) {
+      g.fillStyle="#365b56";g.fillText(String(+v.toFixed(2)),2,py(v)+6);
+      g.fillStyle="#dbe5e1";g.fillRect(80,py(v),695,1);
+    }
+    g.fillStyle="#365b56";g.fillText(x[0],80,226);
+    g.textAlign="right";g.fillText(x[x.length-1],775,226);g.textAlign="left";
+    Object.entries(series).forEach(([name,ys],i)=>{
+      g.lineWidth=4;g.strokeStyle=g.fillStyle=colors[i];
+      g.fillText(name,140+i*175,20);
+      g.beginPath();ys.forEach((v,j)=>g.lineTo(px(x[j]),py(v)));g.stroke();
+      if(ys.length<70)ys.forEach((v,j)=>{
+        g.beginPath();g.arc(px(x[j]),py(v),5,0,Math.PI*2);g.fill();
+      });
+    });
+    output.append(element("p",label),plot);
+  }
   const scroll = element("div", "");
   scroll.className = "scroll";
   const table = document.createElement("table");
@@ -153,5 +181,5 @@ fetch("/catalog").then(r => r.json()).then(data => {
     button.onclick = () => select(name);
     $("nav").append(button);
   });
-  select("MetalGuard");
+  select("FactoryVision");
 }).catch(() => $("[role=alert]").textContent = "Cannot load projects. Restart app.py and refresh.");

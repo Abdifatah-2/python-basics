@@ -14,6 +14,12 @@ I'm currently learning:
 - Git and GitHub
 - How to turn ideas into practical projects
 
+## Run all 10 automotive demos
+
+[Download Automotive Lab](automotive/AutomotiveLab.zip) · [Watch seven project upgrades](automotive/walkthrough.mp4) · [Explore technical reports](automotive/reports/README.md)
+
+Extract the ZIP and open Results.html for the recorded results. Start-Windows.bat runs all ten sample analyses and opens the interactive dashboard with Python 3.12. All demos use synthetic inputs.
+
 ## DriveGuard
 
 [Open the project](driveguard/README.md) · [Download the app](driveguard/DriveGuard.zip) · [Watch the demo](driveguard/demo.mp4) · [Read the timing study](driveguard/REPORT.md)
