@@ -14,6 +14,12 @@ I'm currently learning:
 - Git and GitHub
 - How to turn ideas into practical projects
 
+## DriveGuard
+
+[Open the project](driveguard/README.md) · [Download the app](driveguard/DriveGuard.zip) · [Watch the demo](driveguard/demo.mp4) · [Read the timing study](driveguard/REPORT.md)
+
+Explore eye opening, mouth movement and head offset with a local webcam or a synthetic replay. Stationary research use only.
+
 ## TruckPilot
 
 [Open the project](truckpilot/README.md) · [Download offline app](truckpilot/TruckPilot.zip) · [Watch demo](truckpilot/demo.mp4)

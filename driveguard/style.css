@@ -1,0 +1,26 @@
+*{box-sizing:border-box}
+body{margin:0;background:#eff3f5;color:#172840;font:16px/1.45 Arial,sans-serif}
+header,main{max-width:1450px;padding:0 5%;margin:auto}
+header,.row,.value{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header{height:74px;border-bottom:1px solid #d6dfe6;margin-bottom:24px}
+header b{font-size:23px;letter-spacing:-.7px}i{font:bold italic 17px Arial;background:#132b43;color:#61edca;padding:9px;border-radius:8px;margin-right:6px}
+small,header span,#time{font:600 12px monospace;letter-spacing:1px;color:#427478}
+h1,h2,h3{margin:0;letter-spacing:-.04em}h1{font-size:clamp(28px,3vw,42px)}
+h2{font-size:29px}h3{font-size:21px}
+button{border:1px solid #ccd8e1;border-radius:8px;background:white;padding:11px 16px;font:bold 15px Arial;color:inherit;cursor:pointer}
+button:hover{border-color:#168472}button:disabled{opacity:.55;cursor:default}
+#camera{background:#122c44;color:white}#demo{background:#9df3d7;border-color:#76dfbf}
+p,footer{font-size:14px;color:#53677a;margin:9px 0 0}.notice{margin:10px 0 20px}
+.grid{display:grid;grid-template-columns:1.35fr 1fr;gap:18px}
+section{min-width:0;background:white;border-radius:16px;padding:22px;border:1px solid #dce5eb;margin-bottom:16px}
+.screen{background:#10263d;color:white}.screen small,#time{color:#92e3d6}.screen p{color:#bfd2e3}
+.stage{position:relative;width:100%;height:300px;margin:6px 0}
+video,#face{position:absolute;width:100%;height:100%;object-fit:contain;inset:0}
+video{transform:scaleX(-1)}
+.plot{display:block;width:100%;height:67px;background:#f2f7f8;border-radius:7px}
+.value{font-size:15px;margin:15px 0 7px}.value b{font:600 18px monospace}
+#count{background:#e2f5ee;color:#086753;font-size:15px;padding:4px 9px;border-radius:12px}
+.scroll{overflow:auto;max-height:230px}table{width:100%;border-collapse:collapse;white-space:nowrap;margin-top:12px;text-align:left;font-size:14px}
+th,td{padding:9px;border-bottom:1px solid #dce5eb}th{color:#506178;background:#f4f6f8}
+footer{padding-bottom:30px}
+@media(max-width:800px){.grid{display:block}header span{display:none}.stage{height:220px}button{padding:10px;font-size:14px}section{padding:16px}main{padding:0 3%}}

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DriveGuard | Signal lab</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="signals.js"></script><script defer src="app.js"></script></head>
+<body><header><b><i>DG</i> DriveGuard</b><span>DRIVER MONITORING &nbsp; / &nbsp; LAB 03</span></header>
+<main>
+<div class="row"><div><small>STATIONARY RESEARCH PROTOTYPE</small><h1>Facial signal monitor</h1></div>
+<div class="row"><button id="demo">Run demo</button><button id="camera">Start camera</button><button id="stop" disabled>Stop</button></div></div>
+<p class="notice">Use at a desk only. Never rely on this prototype while driving. Facial movements alone cannot establish fatigue or distraction.</p>
+<div class="grid">
+<section class="screen">
+<div class="row"><small id="source">DEMO PREVIEW</small><span id="time">0.0 s</span></div>
+<div class="stage"><video muted playsinline></video><canvas id="face" width="640" height="340"></canvas></div>
+<h2 id="status" role="status">Ready for replay</h2><p id="note">Run the 15-second demo or start a local webcam session.</p>
+</section>
+<section>
+<div class="row"><h3>Signal history</h3><small>LAST 10 S</small></div>
+<div class="value">Eye opening <b id="eye">—</b></div><canvas class="plot" width="500" height="66"></canvas>
+<div class="value">Mouth opening <b id="mouth">—</b></div><canvas class="plot" width="500" height="66"></canvas>
+<div class="value">Head offset <b id="offset">—</b></div><canvas class="plot" width="500" height="66"></canvas>
+<p>Unitless ratios · Gaps indicate missing tracking.</p>
+</section></div>
+<section><div class="row"><h3>Session events <span id="count">0</span></h3><div class="row">
+<label><input type="checkbox" id="sound"> Sound</label>
+<button id="export" disabled>Export CSV ↓</button></div></div>
+<div class="scroll"><table><thead><tr><th>Signal</th><th>Start</th><th>Triggered</th><th>Observed duration</th></tr></thead><tbody></tbody></table></div>
+<p id="empty">No sustained events recorded.</p></section>
+<footer>Frames stay in your browser. Export before starting a new session. Only timing and event labels are exported.</footer>
+</main></body></html>
