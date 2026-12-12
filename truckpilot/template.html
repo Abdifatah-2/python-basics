@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TruckPilot | Owner-operator ledger</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f4ef;color:#162833;font:15px/1.45 Arial,sans-serif}
+header,main{padding:0 5%;max-width:1540px;margin:auto}header,.row,nav,.tools{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{height:78px}header b{font-size:25px;letter-spacing:-1px}header i{background:#ffbb44;border-radius:7px;padding:4px 10px;margin-right:8px;letter-spacing:-2px}
+nav{justify-content:start}button,select,input{font:inherit;border:1px solid #cdd3d2;border-radius:8px;padding:10px 13px;background:white;color:inherit;max-width:100%}
+button{font-weight:bold;cursor:pointer}button:hover{border-color:#b58426}nav button{background:transparent;border:0;border-bottom:3px solid transparent;border-radius:0}
+nav .active{border-color:#f6aa28}.primary{background:#ffbb44;color:#15232c;border-color:#ffbb44}
+h1{font-size:clamp(28px,3vw,44px);letter-spacing:-1.7px;margin:6px 0}h2{font-size:21px;letter-spacing:-.6px;margin:0 0 14px}
+p{margin:6px 0 16px;color:#51636b}small,label{font-size:13px;font-weight:bold}
+#banner{padding:11px 16px;background:#fff0ce;border-radius:8px;margin:12px 0 18px}
+.metrics,.cols,.fields{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:15px 0}
+article,section{background:white;border:1px solid #dfe3df;padding:21px;border-radius:14px;min-width:0}
+article b,#estimate b{display:block;font-size:clamp(23px,2.2vw,36px);letter-spacing:-1px;margin:5px 0}
+article:first-child,#estimate{background:#142c39;color:white}
+article:first-child b,#estimate b{color:#ffcb6a}.cols{grid-template-columns:1fr 1.65fr}.fields{grid-template-columns:1fr 1fr}
+input,label select{display:block;width:100%;margin-top:5px;font-size:16px;font-weight:400}
+.scroll{overflow:auto;max-height:430px}table{border-collapse:collapse;white-space:nowrap;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+td,th{padding:11px 9px;border-bottom:1px solid #e8ebe6;text-align:right}td:first-child,th:first-child{text-align:left}
+th{background:#f1f4f3;position:sticky;top:0}td button{font-size:12px;padding:5px 9px;margin-left:4px}
+.track{margin:6px 0 14px;background:#ecf0ee;height:11px;border-radius:5px;overflow:hidden}.track div{background:#157969;height:100%}
+#estimate p{color:#c1d5df}#estimate{padding:28px}#estimate b{margin-bottom:20px}
+footer{padding:20px 0 32px;color:#52636b}.danger,[role=alert]{color:#a03923}
+dialog{border:none;border-radius:16px;padding:26px;width:min(520px,96%);color:inherit}dialog::backdrop{background:#061f30a6}
+[hidden]{display:none!important}.tools{justify-content:start;margin:15px 0}
+@media(max-width:850px){.metrics{grid-template-columns:1fr 1fr}.cols{grid-template-columns:1fr}header{height:auto;padding-top:16px}article,section{padding:14px}nav{gap:2px}main{padding:0 3%}}
+@media(max-width:450px){.fields{gap:9px}article b{font-size:20px}.metrics{gap:6px}article{padding:11px}button{padding:9px}input{padding:8px}}
+</style>
+<header><b><i>//</i>TruckPilot</b><nav><button id="ledgerTab" class="active">Trip ledger</button><button id="quoteTab">Load calculator</button></nav>
+<button id="mode"></button></header>
+<main>
+<div id="banner"></div><div role="alert" id="warning"></div>
+<div id="ledger">
+<div class="row"><h1>Operating overview</h1><div class="row"><select id="period" aria-label="Quarter"></select><button id="add" class="primary">+ Add entry</button></div></div>
+<div class="metrics" id="metrics"></div>
+<div class="cols"><section><h2>Miles by state</h2><div id="bars"></div></section>
+<section><h2>Fuel &amp; distance</h2><div class="scroll" id="stateTable"></div></section></div>
+<section><div class="row"><h2>Trip records</h2><button id="export">Export quarter CSV ↓</button></div><div class="scroll" id="records"></div></section>
+<div class="tools"><button id="backup">Back up all entries</button><button id="restore">Restore backup</button><input id="file" type="file" accept=".json" hidden><button id="reset">Reset sample</button></div>
+</div>
+<div id="calculator" hidden><h1>Is this load worth taking?</h1>
+<p>Include the unpaid drive to pickup. Change any value to compare the offer with your target.</p>
+<div class="cols"><section><h2>Load details</h2><form id="quote" class="fields"></form></section><section id="estimate" aria-live="polite"></section></div>
+<p>Fuel is estimated from total miles. Include tolls, maintenance reserves and your share of fixed costs in other costs. Estimates exclude any costs you leave out.</p></div>
+<footer>USD · US gallons · Browser storage only. Save a backup before moving the file or clearing browser data. For recordkeeping only. No tax calculation or filing.</footer>
+</main>
+<dialog><form id="entry"><h2 id="formTitle"></h2><p>Enter one state per row. Record each payment or expense once, even when a load crosses states.</p><div id="fields" class="fields"></div><p role="alert" id="error"></p>
+<div class="row"><button id="cancel" type="button">Cancel</button><button class="primary">Save entry</button></div></form></dialog>
+<script>/*LEDGER*/</script>
+<script>/*APP*/</script></html>

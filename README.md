@@ -14,6 +14,12 @@ I'm currently learning:
 - Git and GitHub
 - How to turn ideas into practical projects
 
+## TruckPilot
+
+[Open the project](truckpilot/README.md) · [Download offline app](truckpilot/TruckPilot.zip) · [Watch demo](truckpilot/demo.mp4)
+
+Track state mileage and fuel purchases, export quarterly records and compare load offers with unpaid pickup miles included.
+
 ## MetalGuard 2.0
 
 [Two-board setup](MetalGuard2/SETUP.md) · [Real-image evaluation](MetalGuard2/REPORT.md) · [Source and tests](MetalGuard2/README.md)

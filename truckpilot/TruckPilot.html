@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TruckPilot | Owner-operator ledger</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f4ef;color:#162833;font:15px/1.45 Arial,sans-serif}
+header,main{padding:0 5%;max-width:1540px;margin:auto}header,.row,nav,.tools{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{height:78px}header b{font-size:25px;letter-spacing:-1px}header i{background:#ffbb44;border-radius:7px;padding:4px 10px;margin-right:8px;letter-spacing:-2px}
+nav{justify-content:start}button,select,input{font:inherit;border:1px solid #cdd3d2;border-radius:8px;padding:10px 13px;background:white;color:inherit;max-width:100%}
+button{font-weight:bold;cursor:pointer}button:hover{border-color:#b58426}nav button{background:transparent;border:0;border-bottom:3px solid transparent;border-radius:0}
+nav .active{border-color:#f6aa28}.primary{background:#ffbb44;color:#15232c;border-color:#ffbb44}
+h1{font-size:clamp(28px,3vw,44px);letter-spacing:-1.7px;margin:6px 0}h2{font-size:21px;letter-spacing:-.6px;margin:0 0 14px}
+p{margin:6px 0 16px;color:#51636b}small,label{font-size:13px;font-weight:bold}
+#banner{padding:11px 16px;background:#fff0ce;border-radius:8px;margin:12px 0 18px}
+.metrics,.cols,.fields{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:15px 0}
+article,section{background:white;border:1px solid #dfe3df;padding:21px;border-radius:14px;min-width:0}
+article b,#estimate b{display:block;font-size:clamp(23px,2.2vw,36px);letter-spacing:-1px;margin:5px 0}
+article:first-child,#estimate{background:#142c39;color:white}
+article:first-child b,#estimate b{color:#ffcb6a}.cols{grid-template-columns:1fr 1.65fr}.fields{grid-template-columns:1fr 1fr}
+input,label select{display:block;width:100%;margin-top:5px;font-size:16px;font-weight:400}
+.scroll{overflow:auto;max-height:430px}table{border-collapse:collapse;white-space:nowrap;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+td,th{padding:11px 9px;border-bottom:1px solid #e8ebe6;text-align:right}td:first-child,th:first-child{text-align:left}
+th{background:#f1f4f3;position:sticky;top:0}td button{font-size:12px;padding:5px 9px;margin-left:4px}
+.track{margin:6px 0 14px;background:#ecf0ee;height:11px;border-radius:5px;overflow:hidden}.track div{background:#157969;height:100%}
+#estimate p{color:#c1d5df}#estimate{padding:28px}#estimate b{margin-bottom:20px}
+footer{padding:20px 0 32px;color:#52636b}.danger,[role=alert]{color:#a03923}
+dialog{border:none;border-radius:16px;padding:26px;width:min(520px,96%);color:inherit}dialog::backdrop{background:#061f30a6}
+[hidden]{display:none!important}.tools{justify-content:start;margin:15px 0}
+@media(max-width:850px){.metrics{grid-template-columns:1fr 1fr}.cols{grid-template-columns:1fr}header{height:auto;padding-top:16px}article,section{padding:14px}nav{gap:2px}main{padding:0 3%}}
+@media(max-width:450px){.fields{gap:9px}article b{font-size:20px}.metrics{gap:6px}article{padding:11px}button{padding:9px}input{padding:8px}}
+</style>
+<header><b><i>//</i>TruckPilot</b><nav><button id="ledgerTab" class="active">Trip ledger</button><button id="quoteTab">Load calculator</button></nav>
+<button id="mode"></button></header>
+<main>
+<div id="banner"></div><div role="alert" id="warning"></div>
+<div id="ledger">
+<div class="row"><h1>Operating overview</h1><div class="row"><select id="period" aria-label="Quarter"></select><button id="add" class="primary">+ Add entry</button></div></div>
+<div class="metrics" id="metrics"></div>
+<div class="cols"><section><h2>Miles by state</h2><div id="bars"></div></section>
+<section><h2>Fuel &amp; distance</h2><div class="scroll" id="stateTable"></div></section></div>
+<section><div class="row"><h2>Trip records</h2><button id="export">Export quarter CSV ↓</button></div><div class="scroll" id="records"></div></section>
+<div class="tools"><button id="backup">Back up all entries</button><button id="restore">Restore backup</button><input id="file" type="file" accept=".json" hidden><button id="reset">Reset sample</button></div>
+</div>
+<div id="calculator" hidden><h1>Is this load worth taking?</h1>
+<p>Include the unpaid drive to pickup. Change any value to compare the offer with your target.</p>
+<div class="cols"><section><h2>Load details</h2><form id="quote" class="fields"></form></section><section id="estimate" aria-live="polite"></section></div>
+<p>Fuel is estimated from total miles. Include tolls, maintenance reserves and your share of fixed costs in other costs. Estimates exclude any costs you leave out.</p></div>
+<footer>USD · US gallons · Browser storage only. Save a backup before moving the file or clearing browser data. For recordkeeping only. No tax calculation or filing.</footer>
+</main>
+<dialog><form id="entry"><h2 id="formTitle"></h2><p>Enter one state per row. Record each payment or expense once, even when a load crosses states.</p><div id="fields" class="fields"></div><p role="alert" id="error"></p>
+<div class="row"><button id="cancel" type="button">Cancel</button><button class="primary">Save entry</button></div></form></dialog>
+<script>"use strict";
+const Ledger = (() => {
+  const states = "AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY".split(" ");
+  function number(value, digits = 2) {
+    const s = String(value).trim();
+    if (!new RegExp("^\\d{1,7}(?:\\.\\d{1," + digits + "})?$").test(s))
+      throw Error("Use nonnegative numbers with up to " + digits + " decimals.");
+    return Math.round(Number(s) * 10**digits);
+  }
+  function parse(row) {
+    const {date, state} = row;
+    const trip = String(row.trip ?? "").trim().toUpperCase();
+    if (!/^[A-Z0-9][A-Z0-9_-]{0,23}$/.test(trip)) throw Error("Use a short load ID with letters, digits, hyphens or underscores.");
+    if (!/^20\d\d-\d\d-\d\d$/.test(date) || !Number.isFinite(Date.parse(date)) ||
+        new Date(date).toISOString().slice(0,10) !== date) throw Error("Choose a valid date from 2000 to 2099.");
+    if (!states.includes(state)) throw Error("Choose a US state or DC.");
+    const r = {date, trip, state};
+    for (const k of ["loaded","empty","fuel","revenue","other"]) r[k] = number(row[k])/100;
+    r.gallons = number(row.gallons,3)/1000;
+    if (!r.loaded && !r.empty && !r.fuel && !r.revenue && !r.other && !r.gallons)
+      throw Error("Enter some miles, fuel, revenue or costs.");
+    return r;
+  }
+  function validate(rows) {
+    if (!Array.isArray(rows) || rows.length > 10000) throw Error("Expected up to 10,000 entries.");
+    return rows.map(parse);
+  }
+  function quarter(date) {
+    return date.slice(0,4)+" Q"+Math.ceil(Number(date.slice(5,7))/3);
+  }
+  function summarize(rows) {
+    const total = {loaded:0, empty:0, gallons:0, fuel:0, other:0, revenue:0};
+    for (const r of rows) for (const k of Object.keys(total))
+      total[k] += number(r[k], k === "gallons" ? 3 : 2);
+    total.net = total.revenue-total.fuel-total.other;
+    const distance = total.loaded+total.empty;
+    total.perMile = distance ? total.net/distance : null;
+    total.emptyShare = distance ? total.empty/distance : null;
+    total.miles = distance/100;
+    for (const k of ["loaded","empty","fuel","other","revenue","net"]) total[k] /= 100;
+    total.gallons /= 1000;
+    return total;
+  }
+  function grouped(rows,key) {
+    const buckets = new Map();
+    for (const row of rows) {
+      if (!buckets.has(row[key])) buckets.set(row[key],[]);
+      buckets.get(row[key]).push(row);
+    }
+    return [...buckets].map(([id,list])=>({id,...summarize(list)})).sort((a,b)=>b.miles-a.miles);
+  }
+  function quote(raw) {
+    const [loaded,empty,mpg,price,costs,offer,target] =
+      ["loaded","empty","mpg","price","costs","offer","target"].map(k=>number(raw[k])/100);
+    if (!loaded || !mpg) throw Error("Loaded miles and MPG must be positive.");
+    const miles = loaded+empty;
+    const fuel = miles/mpg*price;
+    const minimum = costs+fuel+target*miles;
+    return {miles, fuel, minimum, margin:offer-costs-fuel, gap:offer-minimum};
+  }
+  function csv(rows) {
+    const keys = ["date","trip","state","loaded","empty","gallons","fuel","revenue","other"];
+    return [keys.join(","),...validate(rows).map(r=>keys.map(k=>r[k]).join(","))].join("\r\n");
+  }
+  return {states,parse,validate,quarter,summarize,grouped,quote,csv};
+})();
+if (typeof module !== "undefined") module.exports = Ledger;
+</script>
+<script>"use strict";
+const $ = s=>document.querySelector(s);
+const money = x=>x===null?'—':x.toLocaleString("en-US",{style:"currency",currency:"USD"});
+const fmt = x=>x.toLocaleString("en-US",{maximumFractionDigits:3});
+const sample = Ledger.validate([
+ ["2026-09-29","L-102","MN",316,15,50,189,940,182],
+ ["2026-10-04","L-103","IA",210,35,100,372,1350,95],
+ ["2026-10-04","L-103","IL",165,10,0,0,0,60],
+ ["2026-10-05","L-103","IN",120,0,10,37,0,75],
+ ["2026-10-13","L-104","IN",286,44,55,195,1020,205],
+ ["2026-10-16","L-105","IL",318,40,47,181,1250,238],
+ ["2026-10-23","L-106","IA",404,32,70,259,1430,295]
+].map(([date,trip,state,loaded,empty,gallons,fuel,revenue,other])=>
+  ({date,trip,state,loaded,empty,gallons,fuel,revenue,other})));
+const key="truckpilot.ledger.v1";
+let personal=[], demo=[...sample], demoMode=true, editing=-1, readable=true;
+try {
+  const saved=localStorage.getItem(key);
+  if(saved!==null){personal=Ledger.validate(JSON.parse(saved));demoMode=false;}
+} catch {
+  readable=false;
+  $("#warning").textContent="Saved data unavailable. Changes are temporary. Download backups before closing.";
+}
+function all(){return demoMode?demo:personal;}
+function commit(rows){
+  const valid=Ledger.validate(rows);
+  if(demoMode){demo=valid;return;}
+  if(readable){
+    try{localStorage.setItem(key,JSON.stringify(valid));}
+    catch{throw Error("Storage failed. Back up your ledger and free browser space.");}
+  }
+  personal=valid;
+}
+function visible(){
+  return all().filter(r=>!$("#period").value||Ledger.quarter(r.date)===$("#period").value);
+}
+function table(container,headers,rows,actions){
+  const table=document.createElement("table");
+  const head=table.createTHead().insertRow();
+  for(const name of headers){
+    const th=document.createElement("th");th.textContent=name;head.append(th);
+  }
+  const body=table.createTBody();
+  rows.forEach((row,i)=>{
+    const tr=body.insertRow();
+    for(const value of row)tr.insertCell().textContent=value;
+    if(actions)actions(tr.insertCell(),i);
+  });
+  $(container).replaceChildren(rows.length?table:"No entries for this period.");
+}
+function render(period=$("#period").value){
+  $("#mode").textContent=demoMode?"Open my ledger →":"View sample";
+  $("#banner").textContent=demoMode?"Sample ledger · Fictional trips. Changes here are temporary. Open your ledger to save personal entries.":"My ledger · Keep regular backups. Only data in this browser is available.";
+  $("#reset").hidden=!demoMode;
+  $("#restore").hidden=demoMode;
+  const periods=[...new Set(all().map(r=>Ledger.quarter(r.date)))].sort().reverse();
+  $("#period").replaceChildren(new Option("All quarters",""),...periods.map(s=>new Option(s,s)));
+  $("#period").value=periods.includes(period)?period:"";
+  const rows=visible().sort((a,b)=>b.date.localeCompare(a.date));
+  const t=Ledger.summarize(rows);
+  const card=(name,value,note)=>'<article><small>'+name+'</small><b>'+value+'</b>'+note+'</article>';
+  $("#metrics").innerHTML=card("Cash after costs",money(t.net),money(t.perMile)+" per total mile")+
+    card("Total revenue",money(t.revenue),new Set(rows.map(r=>r.trip)).size+" load IDs")+
+    card("Recorded costs",money(t.other+t.fuel),money(t.fuel)+" fuel")+
+    card("Total miles",fmt(t.miles),fmt(t.empty)+" unpaid miles");
+  const states=Ledger.grouped(rows,"state");
+  $("#bars").replaceChildren();
+  if(!states.length)$("#bars").textContent="Add your first trip to see distances.";
+  for(const r of states){
+    const node=document.createElement("div");
+    node.innerHTML='<div class="row"><b>'+r.id+'</b><span>'+fmt(r.miles)+' mi</span></div>'+
+      '<div class="track"><div style="width:'+100*r.miles/(states[0].miles||1)+'%"></div></div>';
+    $("#bars").append(node);
+  }
+  table("#stateTable",["State","Loaded mi","Empty mi","Bought gal","Fuel paid"],
+    states.map(s=>[s.id,fmt(s.loaded),fmt(s.empty),fmt(s.gallons),money(s.fuel)]));
+  table("#records",["Date","Load","State","Miles","Revenue","Fuel","Other","Actions"],
+    rows.map(r=>[r.date,r.trip,r.state,fmt(Ledger.summarize([r]).miles),money(r.revenue),money(r.fuel),money(r.other)]),
+    (cell,i)=>{
+      const index=all().indexOf(rows[i]);
+      const edit=document.createElement("button"),del=document.createElement("button");
+      edit.textContent="Edit";edit.onclick=()=>openForm(index);
+      del.textContent="Delete";del.className="danger";
+      del.onclick=()=>{
+        if(confirm("Delete this "+rows[i].trip+" entry?")){
+          try{commit(all().filter((r,j)=>j!==index));render();}
+          catch(e){alert(e.message);}
+        }
+      };
+      cell.append(edit,del);
+    });
+  $("#export").disabled=!rows.length;
+  $("#export").textContent=$("#period").value?"Export quarter CSV ↓":"Export all CSV ↓";
+}
+function field(parent,name,label,value,type="number"){
+  const l=document.createElement("label");
+  l.textContent=label;
+  const f=document.createElement(type==="select"?"select":"input");
+  if(type==="select")Ledger.states.forEach(s=>f.add(new Option(s,s)));
+  else f.type=type;
+  if(type==="number"){f.min=0;f.step=name==="gallons"?".001":".01";}
+  f.required=true;f.value=value;f.name=name;l.append(f);$(parent).append(l);
+}
+function openForm(index){
+  editing=index;
+  $("#error").textContent="";
+  $("#formTitle").textContent=(editing<0?"Add":"Edit")+(demoMode?" sample entry":" ledger entry");
+  const now=new Date();
+  const r=all()[index]||{date:new Date(now-now.getTimezoneOffset()*60000).toISOString().slice(0,10),trip:"",state:"IA"};
+  $("#fields").replaceChildren();
+  field("#fields","date","Date",r.date,"date");
+  field("#fields","trip","Load ID",r.trip,"text");
+  field("#fields","state","State",r.state,"select");
+  for(const [k,v] of Object.entries({loaded:"Loaded mi",empty:"Empty mi",gallons:"Gallons bought",fuel:"Fuel paid ($)",revenue:"Revenue ($)",other:"Other costs ($)"}))
+    field("#fields",k,v,r[k]??0);
+  $("dialog").showModal();
+}
+$("#entry").onsubmit=e=>{
+  e.preventDefault();
+  try{
+    const r=Ledger.parse(Object.fromEntries(new FormData(e.target)));
+    const copy=[...all()];copy[editing<0?copy.length:editing]=r;commit(copy);
+    $("dialog").close();render(Ledger.quarter(r.date));
+  }catch(err){$("#error").textContent=err.message;}
+};
+$("#cancel").onclick=()=>$("dialog").close();
+$("#add").onclick=()=>openForm(-1);
+$("#period").onchange=()=>render();
+$("#mode").onclick=()=>{demoMode=!demoMode;tab(false);render("");};
+$("#reset").onclick=()=>{demo=[...sample];render("2026 Q4");};
+function download(text,name,type){
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+$("#export").onclick=()=>download(Ledger.csv(visible()),"TruckPilot-"+($("#period").value||"all")+".csv","text/csv");
+$("#backup").onclick=()=>download(JSON.stringify(all(),null,2),demoMode?"sample.json":"truckpilot-backup.json","application/json");
+$("#restore").onclick=()=>$("#file").click();
+$("#file").onchange=async e=>{
+  const file=e.target.files[0];if(!file)return;
+  try{
+    if(file.size>5000000)throw Error("Backup exceeds 5 MB.");
+    const rows=Ledger.validate(JSON.parse(await file.text()));
+    if(!demoMode&&confirm("Replace all personal records with "+rows.length+" backup entries?")){
+      commit(rows);render("");
+    }
+  }catch(err){alert("Restore cancelled. "+err.message);}
+  e.target.value="";
+};
+function tab(calc){
+  $("#ledger").hidden=calc;$("#calculator").hidden=!calc;
+  $("#ledgerTab").classList.toggle("active",!calc);
+  $("#quoteTab").classList.toggle("active",calc);
+  $("#banner").hidden=calc;
+}
+$("#quoteTab").onclick=()=>tab(true);$("#ledgerTab").onclick=()=>tab(false);
+for(const [k,label,value] of [
+ ["loaded","Loaded miles",500],["empty","Empty miles to pickup",75],["mpg","Truck MPG",6.5],
+ ["price","Diesel per gallon ($)",3.8],["costs","Other costs ($)",420],
+ ["offer","Load offer ($)",1450],["target","Target net per mile ($)",1.25]
+])field("#quote",k,label,value);
+function calculate(){
+  try{
+    const q=Ledger.quote(Object.fromEntries(new FormData($("#quote"))));
+    $("#estimate").innerHTML="<small>OFFER VS TARGET</small><b>"+money(Math.abs(q.gap))+
+      (q.gap>=0?" above target":" below target")+"</b>Target offer<b>"+money(q.minimum)+
+      "</b>Estimated cash after costs<b>"+money(q.margin)+"</b><p>"+fmt(q.miles)+
+      " total miles · "+money(q.fuel)+" estimated fuel</p>";
+  }catch(err){$("#estimate").textContent=err.message;}
+}
+$("#quote").oninput=calculate;
+$("#quote").onsubmit=e=>e.preventDefault();
+calculate();render(demoMode?"2026 Q4":"");
+</script></html>
