@@ -14,6 +14,12 @@ I'm currently learning:
 - Git and GitHub
 - How to turn ideas into practical projects
 
+## MetalGuard 2.0
+
+[Two-board setup](MetalGuard2/SETUP.md) · [Real-image evaluation](MetalGuard2/REPORT.md) · [Source and tests](MetalGuard2/README.md)
+
+Explore an ESP32-CAM and WROOM bench prototype with manual review, plus a separate comparison on real metal-nut photos.
+
 ## MetalGuard inspection study
 
 [Open the study](metalguard-study/README.md) · [Watch the demo](metalguard-study/demo.mp4) · [Read the experimental results](metalguard-study/REPORT.md)
