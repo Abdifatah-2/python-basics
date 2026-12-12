@@ -14,6 +14,12 @@ I'm currently learning:
 - Git and GitHub
 - How to turn ideas into practical projects
 
+## MetalGuard inspection study
+
+[Open the study](metalguard-study/README.md) · [Watch the demo](metalguard-study/demo.mp4) · [Read the experimental results](metalguard-study/REPORT.md)
+
+Compare two defect detectors on 240 simulated test images and investigate the pit both methods missed.
+
 ## Automotive Lab
 
 [Explore ten automotive projects with a shared Python dashboard](automotive/README.md) · [Preview the dashboard](automotive/dashboard.jpg)

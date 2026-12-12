@@ -1,0 +1,78 @@
+{
+  "area_limit": 4.0,
+  "score_limit": 0.21331901356340063,
+  "system": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.12.16",
+  "all": {
+    "rule": {
+      "tp": 118,
+      "fn": 2,
+      "fp": 1,
+      "tn": 119,
+      "recall": 98.33,
+      "false_reject": 0.83
+    },
+    "learned": {
+      "tp": 119,
+      "fn": 1,
+      "fp": 0,
+      "tn": 120,
+      "recall": 99.17,
+      "false_reject": 0.0
+    }
+  },
+  "diffuse": {
+    "rule": {
+      "tp": 59,
+      "fn": 1,
+      "fp": 1,
+      "tn": 59,
+      "recall": 98.33,
+      "false_reject": 1.67
+    },
+    "learned": {
+      "tp": 59,
+      "fn": 1,
+      "fp": 0,
+      "tn": 60,
+      "recall": 98.33,
+      "false_reject": 0.0
+    }
+  },
+  "uneven": {
+    "rule": {
+      "tp": 59,
+      "fn": 1,
+      "fp": 0,
+      "tn": 60,
+      "recall": 98.33,
+      "false_reject": 0.0
+    },
+    "learned": {
+      "tp": 60,
+      "fn": 0,
+      "fp": 0,
+      "tn": 60,
+      "recall": 100.0,
+      "false_reject": 0.0
+    }
+  },
+  "triage": {
+    "CLEAR": [
+      119,
+      1
+    ],
+    "REVIEW": [
+      1,
+      1
+    ],
+    "FLAG": [
+      0,
+      118
+    ]
+  },
+  "ms_p50_p95": [
+    1.348,
+    1.827
+  ]
+}

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MetalGuard • Inspection study</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff2f5;color:#142c40;font:16px Arial,sans-serif}
+header,section,.row,article,nav{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header{background:#10273a;padding:20px 5%;color:white;font-size:23px;font-weight:bold}
+small,label{font: bold 13px monospace;letter-spacing:1px}header small{color:#8ce4d6}
+main{width:90%;max-width:1350px;margin:26px auto}
+h1{font-size:34px;margin:0;letter-spacing:-1px}p{color:#506576;margin:9px 0}
+a{color:#046d67;font-weight:bold}
+article,aside,.list{background:white;border:1px solid #dce1e6;border-radius:12px;padding:20px}
+article{flex:1;align-items:start;flex-direction:column;gap:8px}article b{font-size:32px}
+section{margin:19px 0}nav{justify-content:start;flex-wrap:wrap;margin:18px 0}
+button,select{background:white;color:inherit;padding:10px 15px;border:1px solid #cbd6dd;border-radius:8px;cursor:pointer;font:inherit}
+.active{color:white;background:#09675e}select{margin-left:auto}
+.grid{display:grid;grid-template-columns:1.15fr 1fr;gap:18px}.list{padding:0;overflow:auto;height:365px}
+table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap}td,th{padding:13px;border-bottom:1px solid #e6eaed}
+th{background:#dae4ec;position:sticky;top:0;font-size:14px}tbody tr{cursor:pointer}
+tr.chosen,tr:hover{background:#e2f5ef}strong{font: bold 14px monospace;color:#007367}
+.FLAG{color:#b63616}.REVIEW{color:#996000}
+h2{margin:0;font-size:24px}img{width:51%;border-radius:8px;image-rendering:pixelated}
+.side{flex:1;line-height:1.6}.side p{margin:0 0 10px;font-size:14px}.side b{display:block;color:#112638;font-size:18px}
+aside .row{margin-bottom:13px}#message{font-weight:bold;font-size:15px}footer{margin-top:16px;color:#51667a}
+@media(max-width:850px){.grid{display:block}.list{height:240px;margin-bottom:12px}section{display:grid;grid-template-columns:1fr 1fr}header,.row{flex-wrap:wrap}select{margin:0}}
+</style>
+<header>◈ &nbsp;MetalGuard <small>INDEPENDENT STUDY &nbsp; / &nbsp; SYNTHETIC DATA</small></header>
+<main>
+<div class="row"><h1>Inspection review</h1><a download="inspection.csv" id="csv">Download filtered CSV ↓</a></div>
+<p>Fixed-view metal nuts · 240 held-out images · Full test metrics below</p>
+<section></section>
+<nav><button class="active">All parts</button><button>Flagged</button><button>Review</button><button>Missed defects</button>
+<select aria-label="Lighting"><option>All lighting</option><option>diffuse</option><option>uneven</option></select></nav>
+<div class="grid">
+<div class="list"><table><thead><tr><th>Part ID</th><th>Truth</th><th>Lighting</th><th>Decision</th></tr></thead><tbody></tbody></table></div>
+<aside></aside></div>
+<footer>Orange boxes mark the largest candidate region. Decisions are experimental. A clear result cannot certify a part.</footer>
+</main>
+<script>
+const [summary,rows,images] = /*DATA*/;
+const $=s=>document.querySelector(s);
+const card=(label,number,detail)=>'<article><small>'+label+'</small><b>'+number+'</b>'+detail+'</article>';
+const {rule,learned}=summary.all;
+$('section').innerHTML=card('RULE RECALL',rule.recall+'%',rule.tp+' / 120 defects')+
+ card('MODEL RECALL',learned.recall+'%',learned.tp+' / 120 defects')+
+ card('MODEL FALSE REJECTS',learned.fp+' / 120','Clean parts flagged')+
+ card('MEDIAN ANALYSIS',summary.ms_p50_p95[0]+' ms','Both methods per image');
+let filter=0;
+function choose(r,tr){
+ document.querySelectorAll('tbody tr').forEach(t=>t.classList.toggle('chosen',t===tr));
+ const message=r.status==='REVIEW'?'The detectors disagree. Inspect manually.':
+ r.status==='CLEAR'&&r.kind!=='clean'?'Missed defect. Both detectors cleared a '+r.kind+'.':
+ r.status==='FLAG'?'Both detectors flagged this part.':'Both detectors cleared this part.';
+ $('aside').innerHTML='<div class="row"><h2>'+r.part+'</h2><strong class="'+r.status+'">'+r.status+'</strong></div>'+
+ '<div class="row"><img alt="Inspection frame" src="data:image/jpeg;base64,'+images[rows.indexOf(r)]+'">'+
+ '<div class="side"><p>Known label<b>'+r.kind+'</b></p><p>Region / limit (px)<b>'+r.area+' / '+summary.area_limit+'</b></p>'+
+ '<p>Model score / limit<b>'+r.score.toFixed(3)+' / '+summary.score_limit.toFixed(3)+'</b></p></div></div>'+
+ '<div id="message">'+message+'</div>';
+}
+function show(){
+ const light=$('select').value;
+ const subset=rows.filter(r=>(light==='All lighting'||r.light===light)&&
+ [true,r.status==='FLAG',r.status==='REVIEW',r.kind!=='clean'&&r.status==='CLEAR'][filter]);
+ $('tbody').replaceChildren();
+ $('aside').textContent='No matching parts. Try a different lighting condition.';
+ subset.forEach((r,i)=>{
+  const tr=$('tbody').insertRow();
+  tr.innerHTML='<td>'+r.part+'</td><td>'+r.kind+'</td><td>'+r.light+'</td><td><strong class="'+r.status+'">'+r.status+'</strong></td>';
+  tr.tabIndex=0;
+  tr.onclick=()=>choose(r,tr);
+  tr.onkeydown=e=>{if(e.key==='Enter')tr.click()};
+  if(!i)choose(r,tr);
+ });
+ $('.list').scrollTop=0;
+ const csv=[Object.keys(rows[0]),...subset.map(r=>Object.values(r))].map(a=>a.join(',')).join('\r\n');
+ $('#csv').href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+}
+document.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{
+ $('.active').classList.remove('active');b.classList.add('active');filter=i;show();
+});
+$('select').onchange=show;
+show();
+</script></html>
