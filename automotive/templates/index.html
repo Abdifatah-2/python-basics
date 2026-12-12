@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Automotive Lab · Fatebile</title>
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<header><strong><i>///</i> AUTOMOTIVE LAB</strong><small>FATEBILE &nbsp; / &nbsp; 01–10</small></header>
+<div id="layout">
+<nav aria-label="Projects"></nav>
+<main>
+<small id="kind"></small>
+<h1></h1>
+<p id="description"></p>
+<div id="panels">
+<section>
+<h2>Input <button id="reset">Reset demo</button></h2>
+<p id="hint"></p>
+<div id="inputs"></div>
+<label id="label" for="option"></label><input id="option">
+<button id="run">Run analysis ↗</button>
+<p role="alert"></p>
+</section>
+<section>
+<h2>Results <button id="export" disabled>Export CSV ↓</button></h2>
+<div id="output" aria-live="polite"></div>
+</section>
+</div>
+<footer>Local processing · Experimental tools · Use sample data or your own files</footer>
+</main></div>
+</body></html>

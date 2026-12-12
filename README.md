@@ -14,9 +14,11 @@ I'm currently learning:
 - Git and GitHub
 - How to turn ideas into practical projects
 
-## Repository status
+## Automotive Lab
 
-This repository is at an early stage. The first ESP32 LED blink sketch and beginner wiring guide are available below. Python exercises and web projects will be added as learning continues.
+[Explore ten automotive projects with a shared Python dashboard](automotive/README.md) · [Preview the dashboard](automotive/dashboard.jpg)
+
+Try visual inspection, truck expense analysis, fleet efficiency, battery capacity estimation and manual search with synthetic examples or your own inputs.
 
 ## First hardware project: ESP32 LED blink
 
