@@ -32,6 +32,10 @@ Explore eye opening, mouth movement and head offset with a local webcam or a syn
 
 Track state mileage and fuel purchases, export quarterly records and compare load offers with unpaid pickup miles included.
 
+## MetalGuard workbench
+
+[IR-triggered inspection](MetalGuard-workbench/) · [Download the kit](MetalGuard-workbench/MetalGuard.zip) · [Illustrated setup guide](MetalGuard-workbench/MetalGuard-Guide.pdf)
+
 ## MetalGuard 2.0
 
 [Two-board setup](MetalGuard2/SETUP.md) · [Real-image evaluation](MetalGuard2/REPORT.md) · [Source and tests](MetalGuard2/README.md)

@@ -1,0 +1,22 @@
+Arduino ESP32 board package URL for Preferences
+https://espressif.github.io/arduino-esp32/package_esp32_index.json
+
+Arduino IDE
+https://www.arduino.cc/en/software/
+Python for Windows
+https://www.python.org/downloads/windows/
+CP210x drivers (WROOM boards using CP2102)
+https://www.silabs.com/developer-tools/usb-to-uart-bridge-vcp-drivers
+
+Reference guides
+https://docs.espressif.com/projects/arduino-esp32/en/latest/installing.html
+https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/esp32-devkitc/user_guide.html
+https://github.com/espressif/arduino-esp32/blob/master/libraries/ESP32/examples/Camera/CameraWebServer/camera_pins.h
+https://randomnerdtutorials.com/upload-code-esp32-cam-mb-usb/
+
+Local camera test after connecting to MetalGuard-CAM
+http://192.168.4.1/capture
+
+If py is missing but python works, open a terminal in the extracted folder:
+python -m pip install -r requirements.txt
+python metalguard.py
